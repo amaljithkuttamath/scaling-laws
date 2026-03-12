@@ -1,0 +1,26 @@
+name: Generate Results
+on:
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: pip install pytest
+      - run: python run.py --tokens-per-model 500000 --device cpu
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/
+          git diff --staged --quiet || git commit -m "update scaling law results [skip ci]"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scaling-results
+          path: results/
